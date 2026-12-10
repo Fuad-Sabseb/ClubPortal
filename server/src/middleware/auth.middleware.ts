@@ -91,6 +91,56 @@ export async function requireAuth(
 }
 
 /**
+ * Attaches req.user if a valid Bearer access token is provided; otherwise continues anonymously.
+ */
+export async function optionalAuth(
+  req: Request,
+  _res: Response,
+  next: NextFunction
+): Promise<void> {
+  const header = req.headers.authorization;
+  if (!header || !header.startsWith('Bearer ')) {
+    next();
+    return;
+  }
+
+  try {
+    const token = header.slice(7).trim();
+    const decoded = jwt.verify(token, env.jwtAccessSecret) as JwtAccessPayload;
+    if (decoded.type === 'access' && decoded.sub) {
+      const { rows } = await query<{
+        id: string;
+        email: string;
+        role: GlobalRole;
+        username: string | null;
+        student_id: string | null;
+        full_name: string;
+        is_active: boolean;
+      }>(
+        `SELECT id, email, role, username, student_id, full_name, is_active
+         FROM users
+         WHERE id = $1`,
+        [decoded.sub]
+      );
+      const user = rows[0];
+      if (user && user.is_active) {
+        req.user = {
+          id: user.id,
+          email: user.email,
+          role: user.role,
+          username: user.username,
+          studentId: user.student_id,
+          fullName: user.full_name,
+        };
+      }
+    }
+  } catch {
+    // Ignore invalid/expired optional tokens on public endpoints
+  }
+  next();
+}
+
+/**
  * Restricts route access to users with one of the allowed global RBAC roles.
  */
 export function requireRole(...allowedRoles: GlobalRole[]) {
