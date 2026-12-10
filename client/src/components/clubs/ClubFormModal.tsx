@@ -128,7 +128,7 @@ export function ClubFormModal({ open, onClose, onSaved, initialClub }: ClubFormM
       nextErrors.advisors = 'Assign at least one Faculty Advisor (BR-2)';
     }
 
-    if (Object.keys(nextErrors).length > 0) {
+    if (!parsed.success || Object.keys(nextErrors).length > 0) {
       setFieldErrors(nextErrors);
       return;
     }
