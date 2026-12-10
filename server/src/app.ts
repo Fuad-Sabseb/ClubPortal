@@ -6,6 +6,9 @@ import { env } from './config/env.js';
 import { checkDatabaseHealth } from './config/db.js';
 import { apiRateLimiter } from './middleware/rateLimit.middleware.js';
 import { authRouter } from './routes/auth.routes.js';
+import { categoriesRouter } from './routes/categories.routes.js';
+import { clubsRouter } from './routes/clubs.routes.js';
+import { uploadsRouter } from './routes/uploads.routes.js';
 import { usersRouter } from './routes/users.routes.js';
 import { AppError } from './utils/errors.js';
 
@@ -46,6 +49,9 @@ export function createApp() {
 
   app.use('/api/auth', authRouter);
   app.use('/api/users', usersRouter);
+  app.use('/api/categories', categoriesRouter);
+  app.use('/api/clubs', clubsRouter);
+  app.use('/api/uploads', uploadsRouter);
 
   app.use((_req: Request, res: Response) => {
     res.status(404).json({ error: 'Not Found' });
