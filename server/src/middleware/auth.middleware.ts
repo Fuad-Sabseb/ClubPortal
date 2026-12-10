@@ -238,3 +238,96 @@ export function requireAssignedAdvisor(clubIdParam = 'clubId') {
     }
   };
 }
+
+/**
+ * Allows Student Union Admins, active Club Leaders of the club, or assigned Faculty Advisors.
+ */
+export function requireClubLeaderOrAdvisor(clubIdParam = 'clubId') {
+  return async (req: Request, _res: Response, next: NextFunction): Promise<void> => {
+    try {
+      if (!req.user) {
+        throw new UnauthorizedError();
+      }
+      if (req.user.role === 'student_union_admin') {
+        next();
+        return;
+      }
+
+      const clubId = req.params[clubIdParam];
+      if (!clubId) {
+        throw new ForbiddenError('Club context is required');
+      }
+
+      if (req.user.role === 'faculty_advisor') {
+        const { rows } = await query<{ id: string }>(
+          `SELECT id FROM club_advisors WHERE club_id = $1 AND advisor_user_id = $2 LIMIT 1`,
+          [clubId, req.user.id]
+        );
+        if (rows.length > 0) {
+          next();
+          return;
+        }
+      }
+
+      const { rows: leaderRows } = await query<{ club_role: ClubRole }>(
+        `SELECT club_role
+         FROM memberships
+         WHERE user_id = $1
+           AND club_id = $2
+           AND status = 'active'
+           AND club_role IN ('president', 'vice_president', 'secretary', 'treasurer')
+         LIMIT 1`,
+        [req.user.id, clubId]
+      );
+
+      if (leaderRows.length === 0) {
+        throw new ForbiddenError('Club leader or assigned advisor privileges required');
+      }
+
+      next();
+    } catch (err) {
+      next(err);
+    }
+  };
+}
+
+/**
+ * Allows Student Union Admins or the active Club President of the target club.
+ */
+export function requireClubPresident(clubIdParam = 'clubId') {
+  return async (req: Request, _res: Response, next: NextFunction): Promise<void> => {
+    try {
+      if (!req.user) {
+        throw new UnauthorizedError();
+      }
+      if (req.user.role === 'student_union_admin') {
+        next();
+        return;
+      }
+
+      const clubId = req.params[clubIdParam];
+      if (!clubId) {
+        throw new ForbiddenError('Club context is required');
+      }
+
+      const { rows } = await query<{ id: string }>(
+        `SELECT id
+         FROM memberships
+         WHERE user_id = $1
+           AND club_id = $2
+           AND status = 'active'
+           AND club_role = 'president'
+         LIMIT 1`,
+        [req.user.id, clubId]
+      );
+
+      if (rows.length === 0) {
+        throw new ForbiddenError('Club President or Student Union Admin privileges required');
+      }
+
+      next();
+    } catch (err) {
+      next(err);
+    }
+  };
+}
