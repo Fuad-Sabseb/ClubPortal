@@ -8,6 +8,7 @@ import { apiRateLimiter } from './middleware/rateLimit.middleware.js';
 import { authRouter } from './routes/auth.routes.js';
 import { categoriesRouter } from './routes/categories.routes.js';
 import { clubsRouter } from './routes/clubs.routes.js';
+import { clubEventsRouter, eventsRouter } from './routes/events.routes.js';
 import { clubMembershipsRouter, membershipsRouter } from './routes/memberships.routes.js';
 import { uploadsRouter } from './routes/uploads.routes.js';
 import { usersRouter } from './routes/users.routes.js';
@@ -53,7 +54,9 @@ export function createApp() {
   app.use('/api/categories', categoriesRouter);
   app.use('/api/clubs', clubsRouter);
   app.use('/api/clubs/:clubId/memberships', clubMembershipsRouter);
+  app.use('/api/clubs/:clubId/events', clubEventsRouter);
   app.use('/api/memberships', membershipsRouter);
+  app.use('/api/events', eventsRouter);
   app.use('/api/uploads', uploadsRouter);
 
   app.use((_req: Request, res: Response) => {
