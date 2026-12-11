@@ -4,27 +4,35 @@ import {
   ArrowLeft,
   Building2,
   Edit3,
+  LogOut,
   ShieldCheck,
   UserCheck,
+  UserPlus,
   Users,
 } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
 import { AdvisorAssignmentModal } from '../components/clubs/AdvisorAssignmentModal';
 import { ClubFormModal } from '../components/clubs/ClubFormModal';
+import { ClubMembersTab } from '../components/clubs/ClubMembersTab';
+import { JoinClubModal } from '../components/clubs/JoinClubModal';
 import { useAuth } from '../context/AuthContext';
-import { apiRequest } from '../lib/apiClient';
+import { useToast } from '../context/ToastContext';
+import { ApiError, apiRequest } from '../lib/apiClient';
 import type { ClubDetailResponse } from '../types/clubs';
 
 type ClubTab = 'overview' | 'events' | 'members' | 'finance' | 'elections' | 'tasks';
 
 export function ClubDetailPage() {
   const { idOrSlug } = useParams<{ idOrSlug: string }>();
-  const { user, memberships } = useAuth();
+  const { user, memberships, refreshMe } = useAuth();
+  const { showToast } = useToast();
   const queryClient = useQueryClient();
 
   const [activeTab, setActiveTab] = useState<ClubTab>('overview');
   const [editOpen, setEditOpen] = useState(false);
   const [advisorsOpen, setAdvisorsOpen] = useState(false);
+  const [joinOpen, setJoinOpen] = useState(false);
+  const [leaving, setLeaving] = useState(false);
 
   const { data, isLoading, isError } = useQuery<ClubDetailResponse>({
     queryKey: ['club', idOrSlug],
@@ -60,10 +68,34 @@ export function ClubDetailPage() {
 
   const { club, advisors, memberCount, myMembership } = data;
   const isAdmin = user?.role === 'student_union_admin';
-  const isClubLeader = memberships.some(
-    (m) => m.clubId === club.id && m.status === 'active' && m.clubRole !== 'member'
-  );
+  const isAssignedAdvisor = Boolean(user && advisors.some((a) => a.id === user.id));
+  const clubMembership = memberships.find((m) => m.clubId === club.id && m.status === 'active');
+  const isClubLeader = Boolean(clubMembership && clubMembership.clubRole !== 'member');
+  const isPresident = Boolean(clubMembership && clubMembership.clubRole === 'president');
   const canEditClub = isAdmin || isClubLeader;
+  const canViewMembers = isAdmin || isClubLeader || isAssignedAdvisor;
+  const canAssignRoles = isAdmin || isPresident;
+
+  const canJoin =
+    user?.role === 'student' &&
+    (!myMembership || myMembership.status === 'rejected' || myMembership.status === 'inactive');
+
+  const handleLeaveClub = async () => {
+    setLeaving(true);
+    try {
+      await apiRequest(`/api/clubs/${club.id}/memberships/leave`, { method: 'POST' });
+      showToast(`You left ${club.name}`, 'info');
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['club', idOrSlug] }),
+        queryClient.invalidateQueries({ queryKey: ['clubs'] }),
+        refreshMe(),
+      ]);
+    } catch (err) {
+      showToast(err instanceof ApiError ? err.message : 'Failed to leave club', 'error');
+    } finally {
+      setLeaving(false);
+    }
+  };
 
   const tabs: Array<{ id: ClubTab; label: string }> = [
     { id: 'overview', label: 'Overview' },
@@ -128,9 +160,38 @@ export function ClubDetailPage() {
 
           <div className="flex flex-wrap gap-2 shrink-0">
             {myMembership && (
-              <span className="px-3 py-2 text-xs font-semibold rounded-lg bg-green-50 text-green-700 border border-green-200 capitalize">
+              <span
+                className={`px-3 py-2 text-xs font-semibold rounded-lg border capitalize ${
+                  myMembership.status === 'active'
+                    ? 'bg-green-50 text-green-700 border-green-200'
+                    : myMembership.status === 'pending'
+                      ? 'bg-amber-50 text-amber-700 border-amber-200'
+                      : 'bg-gray-50 text-gray-600 border-gray-200'
+                }`}
+              >
                 {myMembership.status} ({myMembership.clubRole.replace('_', ' ')})
               </span>
+            )}
+            {canJoin && (
+              <button
+                type="button"
+                onClick={() => setJoinOpen(true)}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium rounded-lg bg-blue-600 text-white hover:bg-blue-700"
+              >
+                <UserPlus className="h-4 w-4" />
+                Join Club
+              </button>
+            )}
+            {myMembership?.status === 'active' && (
+              <button
+                type="button"
+                disabled={leaving}
+                onClick={handleLeaveClub}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium rounded-lg bg-red-600 text-white hover:bg-red-700 disabled:opacity-60"
+              >
+                <LogOut className="h-4 w-4" />
+                {leaving ? 'Leaving...' : 'Leave Club'}
+              </button>
             )}
             {canEditClub && (
               <button
@@ -204,11 +265,34 @@ export function ClubDetailPage() {
             )}
           </div>
         </div>
+      ) : activeTab === 'members' ? (
+        canViewMembers ? (
+          <ClubMembersTab
+            clubId={club.id}
+            canReview={canEditClub}
+            canAssignRoles={canAssignRoles}
+          />
+        ) : (
+          <div className="bg-white rounded-xl border border-gray-200 p-8 text-center text-sm text-gray-600">
+            The full member roster is visible to Club Leaders, Assigned Faculty Advisors, and Student Union Admins.
+          </div>
+        )
       ) : (
         <div className="bg-white rounded-xl border border-gray-200 p-8 text-center text-sm text-gray-600">
           The <strong className="capitalize">{activeTab}</strong> module will be connected in its upcoming implementation phase.
         </div>
       )}
+
+      <JoinClubModal
+        open={joinOpen}
+        clubId={club.id}
+        clubName={club.name}
+        onClose={() => setJoinOpen(false)}
+        onJoined={() => {
+          void queryClient.invalidateQueries({ queryKey: ['club', idOrSlug] });
+          void queryClient.invalidateQueries({ queryKey: ['my-memberships'] });
+        }}
+      />
 
       <ClubFormModal
         open={editOpen}

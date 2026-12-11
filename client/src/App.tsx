@@ -7,6 +7,7 @@ import { AccountSettingsPage } from './pages/AccountSettingsPage';
 import { ClubDetailPage } from './pages/ClubDetailPage';
 import { HomePage } from './pages/HomePage';
 import { LoginPage } from './pages/LoginPage';
+import { MyClubsPage } from './pages/MyClubsPage';
 import { RegisterPage } from './pages/RegisterPage';
 
 function ComingSoonPage({ title }: { title: string }) {
@@ -54,7 +55,7 @@ export default function App() {
               path="/my-clubs"
               element={
                 <ProtectedRoute>
-                  <ComingSoonPage title="My Clubs & Memberships" />
+                  <MyClubsPage />
                 </ProtectedRoute>
               }
             />
