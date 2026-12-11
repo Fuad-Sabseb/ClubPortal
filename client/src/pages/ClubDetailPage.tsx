@@ -3,8 +3,11 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   ArrowLeft,
   Building2,
+  Calendar,
   Edit3,
   LogOut,
+  MapPin,
+  Plus,
   ShieldCheck,
   UserCheck,
   UserPlus,
@@ -15,10 +18,12 @@ import { AdvisorAssignmentModal } from '../components/clubs/AdvisorAssignmentMod
 import { ClubFormModal } from '../components/clubs/ClubFormModal';
 import { ClubMembersTab } from '../components/clubs/ClubMembersTab';
 import { JoinClubModal } from '../components/clubs/JoinClubModal';
+import { EventFormModal } from '../components/events/EventFormModal';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { ApiError, apiRequest } from '../lib/apiClient';
 import type { ClubDetailResponse } from '../types/clubs';
+import type { EventsListResponse } from '../types/events';
 
 type ClubTab = 'overview' | 'events' | 'members' | 'finance' | 'elections' | 'tasks';
 
@@ -32,12 +37,19 @@ export function ClubDetailPage() {
   const [editOpen, setEditOpen] = useState(false);
   const [advisorsOpen, setAdvisorsOpen] = useState(false);
   const [joinOpen, setJoinOpen] = useState(false);
+  const [createEventOpen, setCreateEventOpen] = useState(false);
   const [leaving, setLeaving] = useState(false);
 
   const { data, isLoading, isError } = useQuery<ClubDetailResponse>({
     queryKey: ['club', idOrSlug],
     queryFn: () => apiRequest<ClubDetailResponse>(`/api/clubs/${idOrSlug}`),
     enabled: Boolean(idOrSlug),
+  });
+
+  const { data: clubEventsData } = useQuery<EventsListResponse>({
+    queryKey: ['events', 'club', data?.club.id],
+    queryFn: () => apiRequest<EventsListResponse>(`/api/events?clubId=${data!.club.id}&limit=20`),
+    enabled: Boolean(data?.club.id && activeTab === 'events'),
   });
 
   if (isLoading) {
@@ -265,6 +277,52 @@ export function ClubDetailPage() {
             )}
           </div>
         </div>
+      ) : activeTab === 'events' ? (
+        <div className="bg-white rounded-xl border border-gray-200 p-6 space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="text-base font-semibold text-gray-900">Club Events</h2>
+            {canEditClub && (
+              <button
+                type="button"
+                onClick={() => setCreateEventOpen(true)}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-lg bg-blue-600 text-white hover:bg-blue-700"
+              >
+                <Plus className="h-4 w-4" />
+                Create Event
+              </button>
+            )}
+          </div>
+          {clubEventsData?.data.length === 0 ? (
+            <p className="text-sm text-gray-500 py-4">No events scheduled for this club yet.</p>
+          ) : (
+            <div className="divide-y divide-gray-100">
+              {clubEventsData?.data.map((ev) => (
+                <Link
+                  key={ev.id}
+                  to={`/events/${ev.id}`}
+                  className="py-3 flex items-center justify-between gap-4 hover:bg-gray-50 px-2 rounded-lg"
+                >
+                  <div>
+                    <div className="font-medium text-gray-900 text-sm">{ev.title}</div>
+                    <div className="text-xs text-gray-500 flex items-center gap-3 mt-0.5">
+                      <span className="inline-flex items-center gap-1">
+                        <Calendar className="h-3.5 w-3.5" />
+                        {new Date(ev.startTime).toLocaleString()}
+                      </span>
+                      <span className="inline-flex items-center gap-1">
+                        <MapPin className="h-3.5 w-3.5" />
+                        {ev.location}
+                      </span>
+                    </div>
+                  </div>
+                  <span className="px-2.5 py-0.5 text-xs font-medium rounded-full bg-gray-100 text-gray-700 capitalize">
+                    {ev.status.replace('_', ' ')}
+                  </span>
+                </Link>
+              ))}
+            </div>
+          )}
+        </div>
       ) : activeTab === 'members' ? (
         canViewMembers ? (
           <ClubMembersTab
@@ -291,6 +349,16 @@ export function ClubDetailPage() {
         onJoined={() => {
           void queryClient.invalidateQueries({ queryKey: ['club', idOrSlug] });
           void queryClient.invalidateQueries({ queryKey: ['my-memberships'] });
+        }}
+      />
+
+      <EventFormModal
+        open={createEventOpen}
+        fixedClubId={club.id}
+        onClose={() => setCreateEventOpen(false)}
+        onSaved={() => {
+          void queryClient.invalidateQueries({ queryKey: ['events', 'club', club.id] });
+          void queryClient.invalidateQueries({ queryKey: ['events'] });
         }}
       />
 

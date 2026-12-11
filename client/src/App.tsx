@@ -4,7 +4,10 @@ import { ProtectedRoute } from './components/ProtectedRoute';
 import { AuthProvider } from './context/AuthContext';
 import { ToastProvider } from './context/ToastContext';
 import { AccountSettingsPage } from './pages/AccountSettingsPage';
+import { ApprovalsPage } from './pages/ApprovalsPage';
 import { ClubDetailPage } from './pages/ClubDetailPage';
+import { EventDetailPage } from './pages/EventDetailPage';
+import { EventsPage } from './pages/EventsPage';
 import { HomePage } from './pages/HomePage';
 import { LoginPage } from './pages/LoginPage';
 import { MyClubsPage } from './pages/MyClubsPage';
@@ -59,14 +62,8 @@ export default function App() {
                 </ProtectedRoute>
               }
             />
-            <Route
-              path="/events"
-              element={
-                <ProtectedRoute>
-                  <ComingSoonPage title="Event Calendar" />
-                </ProtectedRoute>
-              }
-            />
+            <Route path="/events" element={<EventsPage />} />
+            <Route path="/events/:id" element={<EventDetailPage />} />
             <Route
               path="/finance"
               element={
@@ -87,7 +84,7 @@ export default function App() {
               path="/approvals"
               element={
                 <ProtectedRoute allowedRoles={['faculty_advisor', 'student_union_admin']}>
-                  <ComingSoonPage title="Approvals Queue" />
+                  <ApprovalsPage />
                 </ProtectedRoute>
               }
             />
