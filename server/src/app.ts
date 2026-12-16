@@ -8,10 +8,12 @@ import { apiRateLimiter } from './middleware/rateLimit.middleware.js';
 import { authRouter } from './routes/auth.routes.js';
 import { categoriesRouter } from './routes/categories.routes.js';
 import { clubsRouter } from './routes/clubs.routes.js';
+import { announcementsRouter, clubTasksRouter } from './routes/communication.routes.js';
 import { clubElectionsRouter, electionsRouter } from './routes/elections.routes.js';
 import { clubEventsRouter, eventsRouter } from './routes/events.routes.js';
 import { budgetsRouter, clubFinanceRouter } from './routes/finance.routes.js';
 import { clubMembershipsRouter, membershipsRouter } from './routes/memberships.routes.js';
+import { notificationsRouter } from './routes/notifications.routes.js';
 import { uploadsRouter } from './routes/uploads.routes.js';
 import { usersRouter } from './routes/users.routes.js';
 import { AppError } from './utils/errors.js';
@@ -58,11 +60,14 @@ export function createApp() {
   app.use('/api/clubs/:clubId/memberships', clubMembershipsRouter);
   app.use('/api/clubs/:clubId/events', clubEventsRouter);
   app.use('/api/clubs/:clubId/elections', clubElectionsRouter);
+  app.use('/api/clubs/:clubId/tasks', clubTasksRouter);
   app.use('/api/clubs/:clubId', clubFinanceRouter);
   app.use('/api/memberships', membershipsRouter);
   app.use('/api/events', eventsRouter);
   app.use('/api/budgets', budgetsRouter);
   app.use('/api/elections', electionsRouter);
+  app.use('/api/announcements', announcementsRouter);
+  app.use('/api/notifications', notificationsRouter);
   app.use('/api/uploads', uploadsRouter);
 
   app.use((_req: Request, res: Response) => {
