@@ -8,6 +8,7 @@ import { ApprovalsPage } from './pages/ApprovalsPage';
 import { ClubDetailPage } from './pages/ClubDetailPage';
 import { EventDetailPage } from './pages/EventDetailPage';
 import { EventsPage } from './pages/EventsPage';
+import { FinancePage } from './pages/FinancePage';
 import { HomePage } from './pages/HomePage';
 import { LoginPage } from './pages/LoginPage';
 import { MyClubsPage } from './pages/MyClubsPage';
@@ -68,7 +69,7 @@ export default function App() {
               path="/finance"
               element={
                 <ProtectedRoute>
-                  <ComingSoonPage title="Budget & Financial Tracker" />
+                  <FinancePage />
                 </ProtectedRoute>
               }
             />
