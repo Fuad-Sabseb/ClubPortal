@@ -5,6 +5,7 @@ import path from 'node:path';
 import { env } from './config/env.js';
 import { checkDatabaseHealth } from './config/db.js';
 import { apiRateLimiter } from './middleware/rateLimit.middleware.js';
+import { auditLogsRouter } from './routes/audit.routes.js';
 import { authRouter } from './routes/auth.routes.js';
 import { categoriesRouter } from './routes/categories.routes.js';
 import { clubsRouter } from './routes/clubs.routes.js';
@@ -14,6 +15,7 @@ import { clubEventsRouter, eventsRouter } from './routes/events.routes.js';
 import { budgetsRouter, clubFinanceRouter } from './routes/finance.routes.js';
 import { clubMembershipsRouter, membershipsRouter } from './routes/memberships.routes.js';
 import { notificationsRouter } from './routes/notifications.routes.js';
+import { reportsRouter } from './routes/reports.routes.js';
 import { uploadsRouter } from './routes/uploads.routes.js';
 import { usersRouter } from './routes/users.routes.js';
 import { AppError } from './utils/errors.js';
@@ -68,6 +70,8 @@ export function createApp() {
   app.use('/api/elections', electionsRouter);
   app.use('/api/announcements', announcementsRouter);
   app.use('/api/notifications', notificationsRouter);
+  app.use('/api/reports', reportsRouter);
+  app.use('/api/audit-logs', auditLogsRouter);
   app.use('/api/uploads', uploadsRouter);
 
   app.use((_req: Request, res: Response) => {
