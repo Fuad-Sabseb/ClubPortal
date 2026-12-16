@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import {
   BarChart3,
   Bell,
   Calendar,
+  CheckCheck,
   CheckSquare,
   ChevronDown,
   Compass,
@@ -21,6 +23,8 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
+import { apiRequest } from '../../lib/apiClient';
+import type { NotificationsResponse } from '../../types/communication';
 import { HelpModal } from './HelpModal';
 
 interface AppLayoutProps {
@@ -37,6 +41,7 @@ export function AppLayout({ children }: AppLayoutProps) {
   const { user, isClubLeader, logout } = useAuth();
   const { showToast } = useToast();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
 
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [profileOpen, setProfileOpen] = useState(false);
@@ -45,6 +50,36 @@ export function AppLayout({ children }: AppLayoutProps) {
   const [searchQuery, setSearchQuery] = useState('');
 
   const searchInputRef = useRef<HTMLInputElement>(null);
+
+  const { data: notifData } = useQuery<NotificationsResponse>({
+    queryKey: ['notifications'],
+    queryFn: () => apiRequest<NotificationsResponse>('/api/notifications'),
+    enabled: Boolean(user),
+    refetchInterval: 30_000,
+  });
+
+  const handleMarkRead = async (id: string, linkUrl: string | null) => {
+    try {
+      await apiRequest(`/api/notifications/${id}/read`, { method: 'PATCH' });
+      await queryClient.invalidateQueries({ queryKey: ['notifications'] });
+    } catch {
+      // ignore
+    }
+    if (linkUrl) {
+      setNotificationsOpen(false);
+      navigate(linkUrl);
+    }
+  };
+
+  const handleMarkAllRead = async () => {
+    try {
+      await apiRequest('/api/notifications/read-all', { method: 'POST' });
+      await queryClient.invalidateQueries({ queryKey: ['notifications'] });
+      showToast('All notifications marked as read', 'info');
+    } catch {
+      // ignore
+    }
+  };
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -143,6 +178,11 @@ export function AppLayout({ children }: AppLayoutProps) {
                 title="Notifications (Alt+N)"
               >
                 <Bell className="h-5 w-5" />
+                {(notifData?.unreadCount ?? 0) > 0 && (
+                  <span className="absolute top-1 right-1 min-w-[16px] h-4 px-1 rounded-full bg-red-600 text-white text-[10px] font-bold flex items-center justify-center">
+                    {notifData!.unreadCount > 9 ? '9+' : notifData!.unreadCount}
+                  </span>
+                )}
               </button>
 
               <div className="relative">
@@ -287,18 +327,63 @@ export function AppLayout({ children }: AppLayoutProps) {
               <h2 className="font-semibold text-gray-900 flex items-center gap-2">
                 <Bell className="h-4 w-4 text-blue-600" />
                 Notifications
+                {(notifData?.unreadCount ?? 0) > 0 && (
+                  <span className="text-xs px-2 py-0.5 rounded-full bg-blue-50 text-blue-700">
+                    {notifData!.unreadCount} new
+                  </span>
+                )}
               </h2>
-              <button
-                type="button"
-                onClick={() => setNotificationsOpen(false)}
-                className="p-1 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100"
-                aria-label="Close notifications"
-              >
-                <X className="h-5 w-5" />
-              </button>
+              <div className="flex items-center gap-1">
+                {(notifData?.unreadCount ?? 0) > 0 && (
+                  <button
+                    type="button"
+                    onClick={handleMarkAllRead}
+                    className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium text-blue-600 hover:bg-blue-50 rounded"
+                    title="Mark all as read"
+                  >
+                    <CheckCheck className="h-3.5 w-3.5" />
+                    Read all
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setNotificationsOpen(false)}
+                  className="p-1 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100"
+                  aria-label="Close notifications"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
             </div>
-            <div className="flex-1 flex items-center justify-center text-center text-sm text-gray-500 px-4">
-              Real-time notifications will appear here as club requests, events, and budgets are processed.
+
+            <div className="flex-1 overflow-y-auto divide-y divide-gray-100 mt-2">
+              {!notifData || notifData.notifications.length === 0 ? (
+                <div className="h-full flex items-center justify-center text-center text-sm text-gray-500 px-4">
+                  You&apos;re all caught up! New club updates, approvals, and task assignments appear here.
+                </div>
+              ) : (
+                notifData.notifications.map((n) => (
+                  <button
+                    key={n.id}
+                    type="button"
+                    onClick={() => handleMarkRead(n.id, n.linkUrl)}
+                    className={`w-full text-left py-3 px-2 rounded-lg transition-colors hover:bg-gray-50 ${
+                      !n.isRead ? 'bg-blue-50/50' : ''
+                    }`}
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <span className="text-sm font-medium text-gray-900">{n.title}</span>
+                      {!n.isRead && (
+                        <span className="h-2 w-2 rounded-full bg-blue-600 shrink-0 mt-1.5" />
+                      )}
+                    </div>
+                    <p className="text-xs text-gray-600 mt-0.5 line-clamp-2">{n.message}</p>
+                    <span className="text-[11px] text-gray-400 mt-1 block">
+                      {new Date(n.createdAt).toLocaleString()}
+                    </span>
+                  </button>
+                ))
+              )}
             </div>
           </div>
         </div>
