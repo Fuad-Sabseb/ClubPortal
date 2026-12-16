@@ -327,6 +327,98 @@ async function seed() {
        ON CONFLICT DO NOTHING`,
       [leaderUserId, sciTechClubId, adminUserId, treasurerUserId, studentUserId, gdasaoClubId]
     );
+
+    // 5. Seed sample events, budgets, transactions, announcements, and tasks (idempotent)
+    const existingEvents = await client.query<{ count: string }>(
+      `SELECT COUNT(*)::text AS count FROM events WHERE club_id = $1`,
+      [sciTechClubId]
+    );
+    if (existingEvents.rows[0]?.count === '0') {
+      await client.query(
+        `INSERT INTO events (
+           club_id, created_by, title, description, location,
+           start_time, end_time, is_major, capacity, status,
+           advisor_reviewed_by, advisor_reviewed_at, union_reviewed_by, union_reviewed_at
+         )
+         VALUES
+           (
+             $1, $2, 'JiT Annual Hackathon 2026',
+             '48-hour software engineering hackathon open to all Jimma University students.',
+             'JiT Main Auditorium',
+             NOW() + INTERVAL '7 days', NOW() + INTERVAL '9 days',
+             TRUE, 150, 'approved',
+             $3, NOW(), $4, NOW()
+           ),
+           (
+             $1, $2, 'TypeScript & PostgreSQL Bootcamp',
+             'Hands-on full-stack workshop for club members.',
+             'JiT Lab 204',
+             NOW() + INTERVAL '14 days', NOW() + INTERVAL '14 days' + INTERVAL '3 hours',
+             FALSE, 40, 'pending_advisor',
+             NULL, NULL, NULL, NULL
+           )`,
+        [sciTechClubId, leaderUserId, advisor1Id, adminUserId]
+      );
+    }
+
+    const existingBudgets = await client.query<{ count: string }>(
+      `SELECT COUNT(*)::text AS count FROM budget_requests WHERE club_id = $1`,
+      [sciTechClubId]
+    );
+    if (existingBudgets.rows[0]?.count === '0') {
+      const budgetRes = await client.query<{ id: string }>(
+        `INSERT INTO budget_requests (
+           club_id, submitted_by, title, description, requested_amount, approved_amount,
+           semester, status, advisor_reviewed_by, advisor_reviewed_at, union_reviewed_by, union_reviewed_at
+         )
+         VALUES (
+           $1, $2, 'Hackathon Prizes & Refreshments',
+           'Funding for winning team awards and participant meals.',
+           8000, 7500, '2026-Spring', 'approved', $3, NOW(), $4, NOW()
+         )
+         RETURNING id`,
+        [sciTechClubId, treasurerUserId, advisor1Id, adminUserId]
+      );
+
+      await client.query(
+        `INSERT INTO financial_transactions (
+           club_id, budget_request_id, recorded_by, tx_type, amount,
+           category, description, tx_date, reported_to_union
+         )
+         VALUES
+           ($1, $2, $3, 'income', 7500, 'JUSU Grant', 'Approved hackathon grant disbursement', CURRENT_DATE, TRUE),
+           ($1, $2, $3, 'expense', 2400, 'Catering', 'Refreshments deposit for hackathon', CURRENT_DATE, FALSE)`,
+        [sciTechClubId, budgetRes.rows[0].id, treasurerUserId]
+      );
+    }
+
+    const existingAnn = await client.query<{ count: string }>(
+      `SELECT COUNT(*)::text AS count FROM announcements WHERE club_id = $1`,
+      [sciTechClubId]
+    );
+    if (existingAnn.rows[0]?.count === '0') {
+      await client.query(
+        `INSERT INTO announcements (club_id, author_id, title, body, audience)
+         VALUES
+           ($1, $2, 'Welcome to Spring 2026 Semester!', 'Weekly coding sessions resume every Thursday at 2:00 PM in JiT Lab 204.', 'public'),
+           ($1, $2, 'Hackathon Volunteers Needed', 'Active members interested in organizing logistics should check the Tasks board.', 'members_only')`,
+        [sciTechClubId, leaderUserId]
+      );
+    }
+
+    const existingTasks = await client.query<{ count: string }>(
+      `SELECT COUNT(*)::text AS count FROM club_tasks WHERE club_id = $1`,
+      [sciTechClubId]
+    );
+    if (existingTasks.rows[0]?.count === '0') {
+      await client.query(
+        `INSERT INTO club_tasks (club_id, assigned_to, created_by, title, description, status, due_date)
+         VALUES
+           ($1, $2, $3, 'Finalize Hackathon Judging Rubric', 'Share scoring criteria with Faculty Advisor.', 'in_progress', CURRENT_DATE + 3),
+           ($1, $4, $3, 'Collect Catering Receipts', 'Upload all signed vendor receipts to Finance.', 'todo', CURRENT_DATE + 5)`,
+        [sciTechClubId, studentUserId, leaderUserId, treasurerUserId]
+      );
+    }
   });
 
   console.log('Seed completed: 8 categories, 20 JUSU clubs, advisors, and sample users.');
