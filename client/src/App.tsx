@@ -5,6 +5,7 @@ import { AuthProvider } from './context/AuthContext';
 import { ToastProvider } from './context/ToastContext';
 import { AccountSettingsPage } from './pages/AccountSettingsPage';
 import { ApprovalsPage } from './pages/ApprovalsPage';
+import { AuditLogsPage } from './pages/AuditLogsPage';
 import { ClubDetailPage } from './pages/ClubDetailPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { ElectionsPage } from './pages/ElectionsPage';
@@ -15,6 +16,7 @@ import { HomePage } from './pages/HomePage';
 import { LoginPage } from './pages/LoginPage';
 import { MyClubsPage } from './pages/MyClubsPage';
 import { RegisterPage } from './pages/RegisterPage';
+import { ReportsPage } from './pages/ReportsPage';
 
 function ComingSoonPage({ title }: { title: string }) {
   return (
@@ -95,7 +97,15 @@ export default function App() {
               path="/reports"
               element={
                 <ProtectedRoute allowedRoles={['faculty_advisor', 'student_union_admin']}>
-                  <ComingSoonPage title="Analytical Reports" />
+                  <ReportsPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/audit-logs"
+              element={
+                <ProtectedRoute allowedRoles={['student_union_admin']}>
+                  <AuditLogsPage />
                 </ProtectedRoute>
               }
             />

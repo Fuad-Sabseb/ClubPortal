@@ -9,6 +9,7 @@ import {
   CheckSquare,
   ChevronDown,
   Compass,
+  FileSearch,
   HelpCircle,
   LogOut,
   Menu,
@@ -308,6 +309,12 @@ export function AppLayout({ children }: AppLayoutProps) {
                   <BarChart3 className="h-4 w-4" />
                   Analytical Reports
                 </NavLink>
+                {user.role === 'student_union_admin' && (
+                  <NavLink to="/audit-logs" className={navLinkClass}>
+                    <FileSearch className="h-4 w-4" />
+                    Audit Logs
+                  </NavLink>
+                )}
               </>
             )}
           </aside>
