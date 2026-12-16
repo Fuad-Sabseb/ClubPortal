@@ -15,8 +15,10 @@ import {
 } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
 import { AdvisorAssignmentModal } from '../components/clubs/AdvisorAssignmentModal';
+import { ClubAnnouncementsPanel } from '../components/clubs/ClubAnnouncementsPanel';
 import { ClubFormModal } from '../components/clubs/ClubFormModal';
 import { ClubMembersTab } from '../components/clubs/ClubMembersTab';
+import { ClubTasksPanel } from '../components/clubs/ClubTasksPanel';
 import { JoinClubModal } from '../components/clubs/JoinClubModal';
 import { ClubElectionsPanel } from '../components/elections/ClubElectionsPanel';
 import { EventFormModal } from '../components/events/EventFormModal';
@@ -250,35 +252,47 @@ export function ClubDetailPage() {
       </div>
 
       {activeTab === 'overview' ? (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="md:col-span-2 bg-white rounded-xl border border-gray-200 p-6 space-y-4">
-            <h2 className="text-base font-semibold text-gray-900">About This Club</h2>
-            <p className="text-sm text-gray-700 leading-relaxed whitespace-pre-line">
-              {club.description}
-            </p>
+        <div className="space-y-6">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="md:col-span-2 bg-white rounded-xl border border-gray-200 p-6 space-y-4">
+              <h2 className="text-base font-semibold text-gray-900">About This Club</h2>
+              <p className="text-sm text-gray-700 leading-relaxed whitespace-pre-line">
+                {club.description}
+              </p>
+            </div>
+
+            <div className="bg-white rounded-xl border border-gray-200 p-6 space-y-4">
+              <h2 className="text-base font-semibold text-gray-900">Faculty Advisors (BR-2)</h2>
+              {advisors.length === 0 ? (
+                <p className="text-xs text-amber-700 bg-amber-50 p-3 rounded-lg">
+                  No Faculty Advisor assigned yet.
+                </p>
+              ) : (
+                <ul className="space-y-3">
+                  {advisors.map((adv) => (
+                    <li key={adv.id} className="text-sm border-b border-gray-100 pb-2.5 last:border-0">
+                      <div className="font-medium text-gray-900">{adv.fullName}</div>
+                      <div className="text-xs text-gray-500">{adv.email}</div>
+                      {adv.department && (
+                        <div className="text-xs text-gray-400">{adv.department}</div>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
           </div>
 
-          <div className="bg-white rounded-xl border border-gray-200 p-6 space-y-4">
-            <h2 className="text-base font-semibold text-gray-900">Faculty Advisors (BR-2)</h2>
-            {advisors.length === 0 ? (
-              <p className="text-xs text-amber-700 bg-amber-50 p-3 rounded-lg">
-                No Faculty Advisor assigned yet.
-              </p>
-            ) : (
-              <ul className="space-y-3">
-                {advisors.map((adv) => (
-                  <li key={adv.id} className="text-sm border-b border-gray-100 pb-2.5 last:border-0">
-                    <div className="font-medium text-gray-900">{adv.fullName}</div>
-                    <div className="text-xs text-gray-500">{adv.email}</div>
-                    {adv.department && (
-                      <div className="text-xs text-gray-400">{adv.department}</div>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
+          <ClubAnnouncementsPanel clubId={club.id} canPost={canEditClub} />
         </div>
+      ) : activeTab === 'tasks' ? (
+        canViewMembers || Boolean(clubMembership) ? (
+          <ClubTasksPanel clubId={club.id} canManage={canEditClub} />
+        ) : (
+          <div className="bg-white rounded-xl border border-gray-200 p-8 text-center text-sm text-gray-600">
+            Club tasks are visible to active club members, assigned Faculty Advisors, and Student Union Admins.
+          </div>
+        )
       ) : activeTab === 'events' ? (
         <div className="bg-white rounded-xl border border-gray-200 p-6 space-y-4">
           <div className="flex items-center justify-between">
