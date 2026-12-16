@@ -18,6 +18,7 @@ import { AdvisorAssignmentModal } from '../components/clubs/AdvisorAssignmentMod
 import { ClubFormModal } from '../components/clubs/ClubFormModal';
 import { ClubMembersTab } from '../components/clubs/ClubMembersTab';
 import { JoinClubModal } from '../components/clubs/JoinClubModal';
+import { ClubElectionsPanel } from '../components/elections/ClubElectionsPanel';
 import { EventFormModal } from '../components/events/EventFormModal';
 import { ClubFinancePanel } from '../components/finance/ClubFinancePanel';
 import { useAuth } from '../context/AuthContext';
@@ -324,6 +325,19 @@ export function ClubDetailPage() {
             </div>
           )}
         </div>
+      ) : activeTab === 'elections' ? (
+        canViewMembers || Boolean(clubMembership) ? (
+          <ClubElectionsPanel
+            clubId={club.id}
+            canManage={canEditClub}
+            canValidate={canViewMembers}
+            isActiveMember={Boolean(clubMembership)}
+          />
+        ) : (
+          <div className="bg-white rounded-xl border border-gray-200 p-8 text-center text-sm text-gray-600">
+            Club elections are accessible to active club members, assigned Faculty Advisors, and Student Union Admins (BR-6).
+          </div>
+        )
       ) : activeTab === 'finance' ? (
         canViewMembers ? (
           <ClubFinancePanel clubId={club.id} canManage={canEditClub} />

@@ -6,6 +6,7 @@ import { ToastProvider } from './context/ToastContext';
 import { AccountSettingsPage } from './pages/AccountSettingsPage';
 import { ApprovalsPage } from './pages/ApprovalsPage';
 import { ClubDetailPage } from './pages/ClubDetailPage';
+import { ElectionsPage } from './pages/ElectionsPage';
 import { EventDetailPage } from './pages/EventDetailPage';
 import { EventsPage } from './pages/EventsPage';
 import { FinancePage } from './pages/FinancePage';
@@ -77,7 +78,7 @@ export default function App() {
               path="/elections"
               element={
                 <ProtectedRoute>
-                  <ComingSoonPage title="Club Elections" />
+                  <ElectionsPage />
                 </ProtectedRoute>
               }
             />
