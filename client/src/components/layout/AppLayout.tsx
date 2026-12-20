@@ -125,26 +125,26 @@ export function AppLayout({ children }: AppLayoutProps) {
     }`;
 
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col">
-      {/* Persistent Top Navigation Header (PDF Figure 6 & §3.5.2.1) */}
-      <header className="sticky top-0 z-30 h-16 bg-white border-b border-gray-200 px-4 lg:px-6 flex items-center justify-between gap-4">
+    <div className="min-h-screen flex flex-col">
+      {/* Persistent Top Navigation Header */}
+      <header className="sticky top-0 z-30 h-16 bg-slate-950/80 backdrop-blur-xl border-b border-cyan-500/20 px-4 lg:px-6 flex items-center justify-between gap-4 shadow-[0_4px_24px_rgba(0,0,0,0.4)]">
         <div className="flex items-center gap-3 shrink-0">
           {user && (
             <button
               type="button"
               onClick={() => setSidebarOpen((prev) => !prev)}
-              className="p-2 rounded-lg text-gray-500 hover:text-gray-900 hover:bg-gray-100"
+              className="p-2 rounded-lg text-slate-400 hover:text-cyan-300 hover:bg-white/5"
               aria-label="Toggle navigation sidebar"
             >
               <Menu className="h-5 w-5" />
             </button>
           )}
-          <Link to="/" className="flex items-center gap-2.5">
-            <div className="h-8 w-8 rounded-full bg-blue-900 text-white flex items-center justify-center font-bold text-xs tracking-tight shadow-sm">
+          <Link to="/" className="flex items-center gap-2.5 group">
+            <div className="h-8 w-8 rounded-lg bg-gradient-to-br from-cyan-500 to-indigo-600 text-white flex items-center justify-center font-bold text-xs tracking-tight shadow-[0_0_16px_rgba(6,182,212,0.45)] group-hover:scale-105 transition-transform">
               JU
             </div>
-            <span className="font-semibold text-gray-900 text-base tracking-tight">
-              JUSU Portal
+            <span className="font-semibold text-white text-base tracking-tight">
+              JUSU <span className="text-cyan-400">Portal</span>
             </span>
           </Link>
         </div>
@@ -400,7 +400,7 @@ export function AppLayout({ children }: AppLayoutProps) {
       <button
         type="button"
         onClick={() => setHelpOpen(true)}
-        className="fixed bottom-6 right-6 z-30 h-12 w-12 rounded-full bg-gray-900 text-white shadow-lg hover:bg-gray-800 flex items-center justify-center transition-transform hover:scale-105"
+        className="fixed bottom-6 right-6 z-30 h-12 w-12 rounded-full bg-gradient-to-br from-cyan-500 to-indigo-600 text-white shadow-[0_0_24px_rgba(6,182,212,0.45)] hover:brightness-110 flex items-center justify-center transition-transform hover:scale-105"
         aria-label="Open Help and FAQs"
         title="Help & Keyboard Shortcuts"
       >

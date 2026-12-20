@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Building2, Plus, Search, Users } from 'lucide-react';
+import { Building2, Plus, Search, Sparkles, Users } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ClubFormModal } from '../components/clubs/ClubFormModal';
 import { useAuth } from '../context/AuthContext';
@@ -62,20 +62,27 @@ export function HomePage() {
 
   return (
     <div>
-      {/* Top Hero Section matching Figure 6 of OOSE final.pdf */}
-      <section className="bg-white border-b border-gray-200 py-12 px-6 text-center">
-        <h1 className="text-3xl sm:text-4xl font-bold text-gray-900 tracking-tight">
-          Find your community at Jimma University
-        </h1>
-        <p className="mt-2 text-base text-gray-500">
-          Join one of our 20+ student-led organizations.
-        </p>
-
-        {user && (
-          <div className="mt-4 inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-blue-50 text-blue-700 text-xs font-medium">
-            Active Memberships: {activeClubCount} / 5
+      {/* Futuristic AI Hero Section */}
+      <section className="relative overflow-hidden border-b border-cyan-500/20 py-14 px-6 text-center bg-slate-950/60 backdrop-blur-xl">
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_0%,rgba(6,182,212,0.18),transparent_60%)]" />
+        <div className="relative max-w-3xl mx-auto">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-cyan-400/30 bg-cyan-500/10 text-cyan-300 text-xs font-medium mb-4">
+            <Sparkles className="h-3.5 w-3.5" />
+            Jimma University Students Union · Campus Club Network
           </div>
-        )}
+          <h1 className="text-3xl sm:text-5xl font-bold tracking-tight bg-gradient-to-r from-cyan-200 via-white to-violet-300 bg-clip-text text-transparent">
+            Find your community at Jimma University
+          </h1>
+          <p className="mt-3 text-base text-slate-400">
+            Join one of our 20+ student-led organizations.
+          </p>
+
+          {user && (
+            <div className="mt-5 inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-cyan-400/30 bg-cyan-500/10 text-cyan-300 text-xs font-medium shadow-[0_0_20px_rgba(6,182,212,0.15)]">
+              Active Memberships: {activeClubCount} / 5
+            </div>
+          )}
+        </div>
       </section>
 
       <div className="max-w-7xl mx-auto px-4 lg:px-6 py-8">
@@ -200,7 +207,7 @@ export function HomePage() {
                   <Link
                     key={club.id}
                     to={`/clubs/${club.slug}`}
-                    className="group bg-white rounded-xl border border-gray-200 shadow-sm hover:shadow-md hover:border-blue-300 transition-all overflow-hidden flex flex-col"
+                    className="group bg-white rounded-xl border border-gray-200 shadow-sm hover:shadow-[0_0_28px_rgba(6,182,212,0.18)] hover:border-cyan-400/50 transition-all overflow-hidden flex flex-col"
                   >
                     <div className="h-40 bg-gray-100 flex items-center justify-center overflow-hidden border-b border-gray-100">
                       {club.logoUrl ? (
