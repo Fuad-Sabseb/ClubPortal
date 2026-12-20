@@ -116,9 +116,9 @@ export function RegisterPage() {
 
   return (
     <div className="max-w-xl mx-auto my-10 px-4">
-      <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-8">
+      <div className="bg-white rounded-2xl border border-cyan-500/20 shadow-[0_0_40px_rgba(6,182,212,0.12)] p-8">
         <div className="text-center mb-6">
-          <div className="mx-auto h-12 w-12 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center mb-3">
+          <div className="mx-auto h-12 w-12 rounded-xl bg-gradient-to-br from-cyan-500/20 to-indigo-500/20 border border-cyan-400/30 text-cyan-300 flex items-center justify-center mb-3 shadow-[0_0_20px_rgba(6,182,212,0.2)]">
             <UserPlus className="h-6 w-6" />
           </div>
           <h1 className="text-2xl font-bold text-gray-900">Student Registration</h1>
